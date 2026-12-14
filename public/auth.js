@@ -3,6 +3,7 @@ const loginError = document.getElementById('login-error');
 const main = document.getElementById('main');
 const userPanel = document.getElementById('user-panel');
 const userName = document.getElementById('user-name');
+const logoutBtn = document.getElementById('logout-btn');
 
 function getUser() {
   try {
@@ -15,7 +16,8 @@ function getUser() {
   }
 }
 
-function showLogin() {
+function showLogin(message) {
+  loginError.textContent = message || '';
   loginForm.hidden = false;
   main.hidden = true;
   userPanel.hidden = true;
@@ -27,6 +29,11 @@ function showMain() {
   main.hidden = false;
   userPanel.hidden = false;
   loadProducts(1);
+}
+
+function logout(message) {
+  localStorage.removeItem('token');
+  showLogin(message);
 }
 
 async function login(event) {
@@ -62,3 +69,7 @@ async function login(event) {
 }
 
 loginForm.addEventListener('submit', login);
+
+logoutBtn.addEventListener('click', function () {
+  logout();
+});

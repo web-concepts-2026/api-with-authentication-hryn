@@ -1,4 +1,3 @@
-const API_URL = 'https://http-api-1.zavhorodnii.org/api/products';
 const LIMIT = 10;
 
 const products = document.getElementById('products');
@@ -9,33 +8,38 @@ const pageInfo = document.querySelector('.page-info');
 
 let currentPage = 1;
 
-function loadProducts(page) {
+async function loadProducts(page) {
   status.textContent = 'Loading...';
   prevBtn.disabled = true;
   nextBtn.disabled = true;
 
-  fetch(API_URL + '?page=' + page + '&limit=' + LIMIT)
-    .then(function (response) {
-      if (response.ok === false) {
-        throw new Error('Server error');
-      }
-      return response.json();
-    })
-    .then(function (json) {
-      showProducts(json.data);
-      updatePagination(json.pagination);
-      status.textContent = '';
-    })
-    .catch(function (error) {
-      console.log(error);
-      status.textContent = '';
-      showError();
-
-      if (currentPage > 1) {
-        prevBtn.disabled = false;
-      }
-      nextBtn.disabled = false;
+  try {
+    const response = await fetch('/api/products?page=' + page + '&limit=' + LIMIT, {
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('token') }
     });
+
+    if (response.status === 401) {
+      logout('Session expired. Please log in again.');
+      return;
+    }
+    if (!response.ok) {
+      throw new Error('Server error');
+    }
+
+    const json = await response.json();
+    showProducts(json.data);
+    updatePagination(json.pagination);
+    status.textContent = '';
+  } catch (error) {
+    console.log(error);
+    status.textContent = '';
+    showError();
+
+    if (currentPage > 1) {
+      prevBtn.disabled = false;
+    }
+    nextBtn.disabled = false;
+  }
 }
 
 function showProducts(list) {

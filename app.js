@@ -1,7 +1,7 @@
 const path = require('node:path');
 const fastify = require('fastify');
 const fastifyStatic = require('@fastify/static');
-const { createLoginHandler } = require('./auth');
+const { createLoginHandler, createAuthHook } = require('./auth');
 
 function buildApp(config) {
   const app = fastify();
@@ -9,6 +9,14 @@ function buildApp(config) {
   app.register(fastifyStatic, { root: path.join(__dirname, 'public') });
 
   app.post('/auth', createLoginHandler(config));
+
+  app.register(async function (api) {
+    api.addHook('onRequest', createAuthHook(config));
+
+    api.all('/*', function (request, reply) {
+      reply.code(404).send({ error: 'Not found' });
+    });
+  }, { prefix: '/api' });
 
   return app;
 }

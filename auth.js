@@ -1,4 +1,4 @@
-const { signToken } = require('./jwt');
+const { signToken, verifyToken } = require('./jwt');
 
 const TOKEN_LIFETIME = 15 * 60;
 
@@ -20,4 +20,14 @@ function createLoginHandler(config) {
   };
 }
 
-module.exports = { createLoginHandler };
+function createAuthHook(config) {
+  return async function (request, reply) {
+    const [scheme, token] = (request.headers.authorization || '').split(' ');
+
+    if (scheme !== 'Bearer' || !token || !verifyToken(token, config.jwtSecret, getNow())) {
+      return reply.code(401).send({ error: 'Unauthorized' });
+    }
+  };
+}
+
+module.exports = { createLoginHandler, createAuthHook };

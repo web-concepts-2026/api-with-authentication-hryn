@@ -16,13 +16,30 @@
         <a href="#">Brands</a>
         <a href="#">About</a>
       </nav>
-      <button type="button" class="cart-btn" id="cart-btn">
-        Cart <span class="badge" id="cart-count">0</span>
-      </button>
+      <div class="user-panel" id="user-panel" hidden>
+        <button type="button" class="cart-btn" id="cart-btn">
+          Cart <span class="badge" id="cart-count">0</span>
+        </button>
+        <span id="user-name"></span>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+  <form class="login-form" id="login-form" hidden>
+    <h1>Log in</h1>
+    <label>
+      Login
+      <input type="text" name="login" autocomplete="username" required>
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <p class="login-error" id="login-error" role="alert"></p>
+    <button type="submit" class="btn btn-primary">Log in</button>
+  </form>
+
+  <main class="container" id="main" hidden>
     <p id="status" class="status"></p>
 
     <section id="products" class="products"></section>
@@ -40,6 +57,7 @@
     </div>
   </footer>
 
+  <script src="auth.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

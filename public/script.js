@@ -177,4 +177,8 @@ nextBtn.addEventListener('click', function () {
   loadProducts(currentPage + 1);
 });
 
-loadProducts(1);
+if (getUser()) {
+  showMain();
+} else {
+  showLogin();
+}
